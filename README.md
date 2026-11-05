@@ -56,7 +56,7 @@ deactivate
 
 #### Download and install via GitHub (recommended)
 
-It is recommented to install MyoQMRI directly from GitHub. This will ensure you get the latest updates.
+It is recommended to install MyoQMRI directly from GitHub. This will ensure you get the latest updates.
 The git repository contains the compiled pulseq multi echo spin echo sequence, all analysis tools and example data.  
 Download it via
 
@@ -207,8 +207,9 @@ In case of dicom data, the dataset must be a directory containing 2D DICOM image
       --exc-profile path    Path to the excitation slice profile file
       --ref-profile path    Path to the refocusing slice profile file
 
-Note for Windows users: Currently, the (default) multithreading does not work on Windows.  
-Simply run the code with the option `-t 1` and it should work fine.
+Note for Windows users: Currently, the (default) multithreading does not work on Windows. Simply run the code with the option `-t 1` and it should work fine.
+
+The script produces a T2 and a B1 map. It also yields a fat fraction estimation from the EPG fitting. This approximates the result of a three-point Dixon acquisition relatively precise. However, this result can be unreliable when accurate fat fraction maps are needed. Therefore, it is advised to use an additional acquisition which is dedicated to fat fraction quantification.
 
 #### Example
 
@@ -240,7 +241,7 @@ Example:
 
 
 ## Fat Water Separation
-The 2 echo fat water separation uses an algorithm by the BMRR group in Munich, which utilizes hirarchical multi-resolution graph-cuts (for more information see 
+The 2-echo fat water separation uses an algorithm by the BMRR group in Munich, which utilizes hirarchical multi-resolution graph-cuts (for more information see 
 [https://github.com/BMRRgroup/2echo-WaterFat-hmrGC](https://github.com/BMRRgroup/2echo-WaterFat-hmrGC)).  
 
 ### Download and Install Package
@@ -276,6 +277,8 @@ pip install -e /path/to/folder/2echo-WaterFat-hmrGC
       -ph                   if given, the code additionally outputs the phase of
                             the computed fat and water images
 
+The script internally calls the fat/water separation computation from the `2echo-WaterFat-hmrGC` package. It computes fat and water images and also computes the fat fraction map from these images.
+
 #### Example
 
 ```
@@ -284,7 +287,7 @@ fatwater path/to/input/folder path/to/output/folder
 
 ## Usage Example for complete analysis workflow
 
-Here, we demonstrate the workflow of the proposed pipeline. This can be reproduced and tested by using the data in the `example_data` folder. However, note that there is no raw data contained in the `example_data` due to its large file size. Instead, we included the already reconstructed MESE data in the folder `sub-01` so you can follow the rest of the pipeline.
+Here, we demonstrate the workflow of the proposed pipeline. This can be reproduced and tested by using the data in the `example_data` folder. However, note that there is no raw data contained in the `example_data` due to its large file size. Instead, we included the already reconstructed MESE data in the folder `sub-01` so you can follow the rest of the pipeline. Note that there is also some MESE data from a vendor sequence. For this usage example you can ignore it.  
 It is assumed that you already installed everything as described above.
 The example uses Linux file structure. If you are on Windows, you need to adjust the file paths accordingly (e.g. `C:\Users\user\UsageExample`).
 
@@ -315,7 +318,7 @@ For the T2 computation we run
 ```
 waterT2 --bids --path-is-nifti mr-anat/sub-01_MESE.nii.gz
 ```
-on the MESE data. The fat fraction and T2 maps will be saved into an `mr-anat/mr-quant` folder, which will be generated if it does not exist. Note that this folder is generated (or must exist) in the directory from which the script is executed. This means, you need to execute the script from the `sub-01` folder. Also note that you can ignore the warning `Warning: signals could not be saved`.
+on the MESE data, which produces T2, B1 and fat fraction maps. These will be saved into an `mr-anat/mr-quant` folder, which will be generated if it does not exist. Note that this folder is generated (or must exist) in the directory from which the script is executed. This means, you need to execute the script from the `sub-01` folder. Also note that you can ignore the warning `Warning: signals could not be saved`.
 
 For the fat fraction, we need to compute fat and water images from the Dixon data. For the basic computation run
 ```
